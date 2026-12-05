@@ -3,7 +3,7 @@
   <rect x="0" y="0" width="14" height="540" fill="#15624B"/>
   <text x="64" y="70" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="13" font-weight="700" fill="#15624B">MARKDOWN RESUME MICRO ARCHITECTURE OVERVIEW</text>
   <text x="64" y="106" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="28" font-weight="700" fill="#15181C">Zero-Dependency Client-Side Resume Builder</text>
-  
+
   <g transform="translate(64, 136)">
     <rect x="0" y="0" width="368" height="352" rx="8" fill="#EAE5DA"/>
     <rect x="0" y="0" width="368" height="6" rx="2" fill="#15624B"/>
