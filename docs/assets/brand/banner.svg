@@ -4,7 +4,7 @@
   <text x="64" y="106" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="44" font-weight="700" fill="#15181C">Markdown Resume Micro</text>
   <text x="64" y="156" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="400" fill="#4B5563">100% client-side Markdown resume builder: live preview, 3</text>
   <text x="64" y="188" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="400" fill="#15624B">print-ready themes, browser PDF, standalone HTML, and offline</text>
-  
+
   <g transform="translate(64, 244)">
     <rect x="0" y="0" width="276" height="74" rx="6" fill="#EAE5DA"/>
     <text x="18" y="33" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="20" font-weight="700" fill="#15181C">Zero Deps</text>
@@ -21,7 +21,7 @@
     <text x="18" y="56" font-family="'DejaVu Sans', 'Noto Sans', sans-serif" font-size="13" font-weight="400" fill="#4B5563">Zero tracking, zero backend</text>
   </g>
   <g transform="translate(1000, 76) scale(0.82)">
-    
+
         <rect x="0" y="0" width="256" height="256" rx="12" fill="#15181C"/>
         <rect x="46" y="54" width="76" height="148" rx="6" fill="#15624B"/>
         <rect x="134" y="54" width="76" height="148" rx="6" fill="#1D4ED8"/>
