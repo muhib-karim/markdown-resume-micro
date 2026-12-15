@@ -18,9 +18,11 @@
     "lint": "node scripts/lint.js",
     "check": "node scripts/lint.js",
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"test/**\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=90",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=\"test/**\" --test-coverage-exclude=\"rust/**\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=90",
     "build": "node scripts/build-site.js",
-    "example": "node bin/md-resume.js examples/resume.md -o examples/resume.html"
+    "example": "node bin/md-resume.js examples/resume.md -o examples/resume.html",
+    "build:wasm": "cd rust/mdresume-wasm && wasm-pack build --release --target nodejs --out-dir pkg-node && wasm-pack build --release --target web --out-dir pkg-web",
+    "bench:rust": "node benchmarks/bench_rust_accel.mjs"
   },
   "engines": {
     "node": ">=22.8"

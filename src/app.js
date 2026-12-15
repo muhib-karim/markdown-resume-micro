@@ -1,7 +1,7 @@
 // Browser glue: wires the editor, live preview, themes, local autosave and exports.
 // Everything stays in the browser; the only request made is for the app's own stylesheet on export.
 import {
-  markdownToHtml,
+  renderDocument,
   buildStandaloneHtml,
   extractTitle,
   toFilename,
@@ -23,20 +23,41 @@ const status = document.getElementById('status');
 const fileInput = document.getElementById('import-md');
 const store = createStore(() => window.localStorage);
 
+let lastSource = null;
+let lastHtml = '';
+let lastTitle = 'Resume';
+
 function setStatus(message) {
   status.textContent = message;
 }
 
-function render() {
-  try {
-    preview.innerHTML = markdownToHtml(editor.value);
-    document.title = `${extractTitle(editor.value)} · Markdown Resume`;
-  } catch (err) {
-    // One document the renderer cannot handle must not take the whole UI down.
-    preview.textContent = 'This document could not be rendered.';
-    setStatus(`Preview failed: ${err.message}`);
-  }
+function applyThemeClass() {
   preview.className = `resume theme-${themeSelect.value}`;
+}
+
+function render() {
+  const source = editor.value;
+  if (source !== lastSource) {
+    try {
+      const rendered = renderDocument(source);
+      lastSource = source;
+      lastTitle = rendered.title;
+      if (rendered.html !== lastHtml) {
+        preview.innerHTML = rendered.html;
+        lastHtml = rendered.html;
+      }
+      document.title = `${lastTitle} · Markdown Resume`;
+    } catch (err) {
+      // One document the renderer cannot handle must not take the whole UI down.
+      lastSource = null;
+      lastHtml = '';
+      preview.textContent = 'This document could not be rendered.';
+      setStatus(`Preview failed: ${err.message}`);
+    }
+  } else {
+    document.title = `${lastTitle} · Markdown Resume`;
+  }
+  applyThemeClass();
 }
 
 let saveTimer;
@@ -92,9 +113,9 @@ async function resumeCss() {
 }
 
 async function exportHtml() {
-  const title = extractTitle(editor.value);
+  const { html: bodyHtml, title } = renderDocument(editor.value);
   const css = await resumeCss();
-  const html = buildStandaloneHtml(markdownToHtml(editor.value), {
+  const html = buildStandaloneHtml(bodyHtml, {
     title,
     css,
     theme: themeSelect.value,
@@ -104,7 +125,8 @@ async function exportHtml() {
 }
 
 function exportMarkdown() {
-  download(toFilename(extractTitle(editor.value), 'md'), editor.value, 'text/markdown');
+  const title = editor.value === lastSource ? lastTitle : extractTitle(editor.value);
+  download(toFilename(title, 'md'), editor.value, 'text/markdown');
 }
 
 function importMarkdown(file) {
@@ -130,7 +152,7 @@ editor.addEventListener('input', () => {
 
 themeSelect.addEventListener('change', () => {
   store.set(THEME_KEY, themeSelect.value);
-  render();
+  applyThemeClass();
 });
 
 document.getElementById('print').addEventListener('click', () => window.print());
@@ -156,7 +178,7 @@ document.addEventListener('visibilitychange', () => {
 
 // The browser offers the page title as the PDF file name: use the bare resume title while printing.
 window.addEventListener('beforeprint', () => {
-  document.title = extractTitle(editor.value);
+  document.title = editor.value === lastSource ? lastTitle : extractTitle(editor.value);
 });
 window.addEventListener('afterprint', render);
 

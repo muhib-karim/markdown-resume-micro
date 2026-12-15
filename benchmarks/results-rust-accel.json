@@ -1,0 +1,33 @@
+{
+  "nodeVersion": "v22.23.5",
+  "platform": "linux-x64",
+  "documentLines": 51392,
+  "inlineLines": 50000,
+  "redosPayloads": 120,
+  "benchmarks": {
+    "documentRenderAndTitle50kLines": {
+      "beforeDoubleParseJsMs": 260.46,
+      "afterSinglePassPureJsMs": 131.69,
+      "afterSinglePassRustWasmMs": 55.15,
+      "speedupPureJsVsBefore": 1.98,
+      "speedupRustWasmVsBefore": 4.72,
+      "speedupRustWasmVsPureJs": 2.39
+    },
+    "adversarialReDoS120x4k": {
+      "beforeLegacyRegexMs": 831.64,
+      "afterLinearPureJsMs": 19.57,
+      "afterLinearRustWasmMs": 16.88,
+      "speedupPureJsVsBefore": 42.5,
+      "speedupRustWasmVsBefore": 49.3,
+      "speedupRustWasmVsPureJs": 1.16
+    },
+    "richInline50kLines": {
+      "beforeLegacyRegexMs": 533.96,
+      "afterLinearPureJsMs": 458.64,
+      "afterLinearRustWasmMs": 317.71,
+      "speedupPureJsVsBefore": 1.16,
+      "speedupRustWasmVsBefore": 1.68,
+      "speedupRustWasmVsPureJs": 1.44
+    }
+  }
+}

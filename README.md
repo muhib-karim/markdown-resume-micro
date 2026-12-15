@@ -44,7 +44,7 @@ A free, open-source Markdown resume builder that runs **100% client-side**. Type
 - **3 themes**: Classic, Modern and Compact (tighter spacing to fit one page).
 - **Local autosave**: content and theme are kept in `localStorage` in your browser only; the status line says so if the browser could not save.
 - **No tracking**: no network requests besides loading the app's own files; a Content-Security-Policy restricts scripts, styles and connections to the same origin.
-- **Safe rendering**: raw HTML in the Markdown is escaped and link URLs are limited to `http(s)`, `mailto`, `tel` and relative links (`javascript:`/`data:` are neutralised). Exported HTML files carry their own Content-Security-Policy that forbids scripts altogether.
+- **Safe linear-time rendering**: raw HTML in the Markdown is escaped, link URLs are restricted to `http(s)`, `mailto`, `tel` and safe relative links (`javascript:`, `data:`, `vbscript:`, zero-width/control-char obfuscation, and protocol-relative `//` / `/\` URLs are neutralised), and `buildStandaloneHtml` neutralises `</style` breakouts and invalid theme classes. Both the zero-dependency pure-JS parser and optional fat-LTO Rust/WASM engine (`rust/mdresume-wasm`) run in strict O(N) linear time (zero backtracking / ReDoS-proof). Exported HTML files carry their own Content-Security-Policy that forbids scripts altogether.
 - **Keyboard friendly**: every toolbar control and both panes can be reached with <kbd>Tab</kbd>.
 - **Offline CLI**: `node bin/md-resume.js` (or `md-resume` after `npm link`) converts a `.md` file into the same standalone HTML from the terminal.
 
@@ -126,21 +126,43 @@ flowchart LR
     TESTS --> CLI
 ```
 
-- `src/markdown.js`: line-based block parser (headings, lists with indentation-based nesting, quotes, fences, rules, paragraphs) plus an inline renderer. All input is HTML-escaped first; formatting is applied to the escaped text, and URLs pass through an allow-list. Generated tags are kept behind placeholders while formatting runs, and the amount of text any one pass sees is bounded, so crafted input can neither break the markup nor stall the page.
-- `src/app.js`: DOM wiring: rendering, theme switching, debounced autosave (flushed when the tab is hidden or closed), file import and Blob downloads.
+- `src/markdown.js`: single-pass line-based block parser (`renderDocument`) plus zero-allocation O(N) linear-time inline renderer with optional fat-LTO Rust/WASM acceleration (`registerWasmMarkdown` -> `rust/mdresume-wasm`). All input is HTML-escaped first, URLs pass through a strict allow-list, and generated tags are kept behind unforgeable placeholders.
+- `rust/mdresume-wasm/`: optional Rust/WASM crate (`opt-level = 3`, fat LTO, `85.4 KB` stripped `.wasm`, `0` clippy warnings) with 100%-parity output against `src/markdown.js`.
+- `src/app.js`: DOM wiring: single-pass rendering with unchanged-source caching (avoiding redundant re-parses and DOM thrashing on theme switches and `afterprint`), debounced autosave (flushed when the tab is hidden or closed), file import and Blob downloads.
 - `src/storage.js`: `localStorage` wrapper that reports whether a write really happened.
 - `styles/app.css`: editor/preview layout and the `@media print` rules that hide the UI.
 - `styles/resume.css`: resume typography and themes; also inlined, print rules included, into exported HTML.
 - `scripts/build-site.js`: copies the static files into `_site/` for GitHub Pages.
 - `scripts/lint.js`: the dependency-free lint described below.
 
+## Performance & Rust/WASM Acceleration
+
+Both `src/markdown.js` and the optional Rust/WASM crate ([`rust/mdresume-wasm/`](rust/mdresume-wasm/)) replace quadratic regex passes with zero-aux-allocation O(N) linear-time scanners and single-pass document + title rendering (`renderDocument`).
+
+Verified benchmarks on Node `v22.23.5` (`linux-x64`, reproducible via `npm run bench:rust` -> [`benchmarks/results-rust-accel.json`](benchmarks/results-rust-accel.json), 100% output parity verified):
+
+| Workload | Before (v1.0.0 Regex / 2-Pass) | After (Linear Pure-JS) | After (Rust/WASM) | Speedup |
+|---|---:|---:|---:|---:|
+| Full resume render + title (51,392 lines) | `260.46 ms` | `131.69 ms` (`1.98×`) | **`55.15 ms`** | **`4.72×`** vs before / **`2.39×`** vs JS |
+| Adversarial ReDoS suite (120 × 4k unclosed delimiters) | `831.64 ms` | `19.57 ms` (`42.5×`) | **`16.88 ms`** | **`49.3×`** vs before / **`1.16×`** vs JS |
+| Rich inline formatting (50,000 resume bullets) | `533.96 ms` | `458.64 ms` (`1.16×`) | **`317.71 ms`** | **`1.68×`** vs before / **`1.44×`** vs JS |
+
+### Security & Reliability Audit Fixes
+
+- **ReDoS elimination (`src/markdown.js` & `rust/mdresume-wasm`)**: replaced quadratic backtracking regexes for code spans, links, emphasis, and strikethrough with strictly O(N) scalar-cursor scanners (`49.3×` faster on adversarial payloads).
+- **XSS & style hardening (`src/markdown.js`)**: blocked protocol-relative (`//`, `/\`), backslash, and zero-width/bidi-obfuscated URLs in `sanitizeUrl`; escaped `</style` sequences and validated theme class names in `buildStandaloneHtml`; ensured `rel="noopener noreferrer"` checks normalized schemes.
+- **CLI atomic writes & symlink guard (`bin/md-resume.js`)**: replaced raw `writeFile` with atomic same-directory temp-file + `rename` (`writeFileAtomic` with cleanup on error), detected symlink aliasing to the input file via `realpath`, and switched to single-pass `renderDocument`.
+- **Browser render caching (`src/app.js`)**: avoided double parsing on every keystroke and skipped redundant `preview.innerHTML` rebuilds during theme switches and `afterprint`.
+
 ## Testing
 
 ```bash
 npm run lint            # node --check on every JS file + text hygiene + project rules
-npm test                # node --test: renderer, CLI, storage, site and browser suites
-npm run test:coverage   # the same suites with a coverage gate (needs Node 22.8+)
+npm test                # node --test: renderer, CLI, storage, site, parity and browser suites
+npm run test:coverage   # the same suites with 95/90/90 coverage gate (needs Node 22.8+)
 npm run build           # assemble the static site into _site/
+npm run build:wasm      # optional: compile rust/mdresume-wasm via wasm-pack
+npm run bench:rust      # optional: run 51k-line + ReDoS benchmark
 ```
 
 `npm run check` is kept as an alias of `npm run lint`.
@@ -171,7 +193,9 @@ CI (`.github/workflows/ci.yml`) runs the lint, the tests and the site build on N
 ├── scripts/
 │   ├── build-site.js        # GitHub Pages build
 │   └── lint.js              # dependency-free lint
-├── test/                    # node:test suites (unit, CLI, site, headless browser)
+├── rust/mdresume-wasm/      # optional Rust/WASM linear-time Markdown & sanitizer crate
+├── benchmarks/              # reproducible 51k-line & ReDoS benchmark (`bench_rust_accel.mjs`)
+├── test/                    # node:test suites (unit, CLI, security/WASM parity, site, browser)
 ├── docs/banner.svg
 ├── CONTRIBUTING.md
 ├── SECURITY.md

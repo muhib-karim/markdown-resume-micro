@@ -3,10 +3,11 @@
 // same renderer as the web app. Open the result in a browser and print to PDF.
 // Exit codes: 0 success, 1 runtime failure (e.g. unreadable file), 2 usage error.
 import { realpathSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { markdownToHtml, buildStandaloneHtml, extractTitle } from '../src/markdown.js';
+import { renderDocument, buildStandaloneHtml } from '../src/markdown.js';
 
 const THEMES = ['classic', 'modern', 'compact'];
 const USAGE = `Usage: md-resume <input.md> [-o output.html] [--theme ${THEMES.join('|')}]
@@ -64,6 +65,26 @@ export function parseArgs(argv) {
   return opts;
 }
 
+export async function writeFileAtomic(targetPath, content) {
+  const dir = dirname(resolve(targetPath));
+  const tmpPath = join(dir, `.md-resume.${process.pid}.${randomBytes(6).toString('hex')}.tmp`);
+  try {
+    await writeFile(tmpPath, content, { encoding: 'utf8', mode: 0o644 });
+    await rename(tmpPath, targetPath);
+  } catch (err) {
+    await unlink(tmpPath).catch(() => {});
+    throw err;
+  }
+}
+
+async function resolveIfExists(filePath) {
+  try {
+    return await realpath(filePath);
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   let opts;
   try {
@@ -81,13 +102,23 @@ async function main() {
     readFile(opts.input, 'utf8'),
     readFile(join(root, 'styles', 'resume.css'), 'utf8'),
   ]);
-  const html = buildStandaloneHtml(markdownToHtml(markdown), {
-    title: extractTitle(markdown),
+  if (opts.output) {
+    const [realIn, realOut] = await Promise.all([
+      resolveIfExists(opts.input),
+      resolveIfExists(opts.output),
+    ]);
+    if (realIn && realOut && realIn === realOut) {
+      throw new Error('Output file resolves to the same path as the input file; refusing to overwrite it');
+    }
+  }
+  const { html: bodyHtml, title } = renderDocument(markdown);
+  const html = buildStandaloneHtml(bodyHtml, {
+    title,
     css,
     theme: opts.theme,
   });
   if (opts.output) {
-    await writeFile(opts.output, html);
+    await writeFileAtomic(opts.output, html);
     console.error(`Wrote ${opts.output}`);
   } else {
     process.stdout.write(html);

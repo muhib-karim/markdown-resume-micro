@@ -1,4 +1,8 @@
 node_modules/
 _site/
+target/
+pkg-node/
+pkg-web/
 examples/resume.html
 .DS_Store
+*.wasm
