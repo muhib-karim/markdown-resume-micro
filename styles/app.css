@@ -1,86 +1,286 @@
-/* App chrome: toolbar, editor and preview layout. Hidden when printing. */
+/* App chrome: Swiss archival paper workbench. Resume themes remain isolated in resume.css. */
+:root {
+  --paper: #FAF9F6;
+  --oat: #F3F1EC;
+  --oat-strong: #E7E4DC;
+  --sheet: #FFFFFF;
+  --ink: #141413;
+  --ink-2: #57554F;
+  --ink-3: #6C6961;
+  --hairline: #DEDBD2;
+  --hairline-strong: #C3BFB4;
+  --focus: #9A3412;
+  --sans: "Inter", "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+
 body {
-  font-family: "Segoe UI", Helvetica, Arial, sans-serif;
-  background: #eef1f5;
-  color: #1f2933;
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
 }
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.6rem 1rem;
-  background: #1b2333;
-  color: #f5f7fa;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--oat);
+  color: var(--ink);
+  border-bottom: 1px solid var(--hairline);
 }
-.brand { font-size: 1.1rem; margin: 0; letter-spacing: 0.02em; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.field { display: flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; }
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  flex: none;
+  color: var(--ink);
+  display: block;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.spec-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  padding: 2px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: var(--paper);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.field {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
 button, select {
   font: inherit;
-  font-size: 0.9rem;
-  padding: 0.35rem 0.75rem;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 7px 12px;
   border-radius: 6px;
-  border: 1px solid #3c4a63;
-  background: #27324a;
-  color: #f5f7fa;
+  border: 1px solid var(--hairline-strong);
+  background: var(--sheet);
+  color: var(--ink);
   cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
 }
-button:hover { background: #33405c; }
-button:focus-visible, select:focus-visible {
-  outline: 2px solid #5fa8ff;
+
+button:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover, select:hover {
+    background: var(--oat-strong);
+    border-color: var(--ink-3);
+  }
+}
+
+button:focus-visible, select:focus-visible, .colophon-links a:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-/* On the light panes the ring is darker and drawn inside the box, because the panes clip overflow. */
+
+/* On the editor and preview panes the ring sits inside the box so overflow never clips it. */
 .editor-pane textarea:focus-visible, .preview-pane:focus-visible {
-  outline: 2px solid #1d4ed8;
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
-button.primary { background: #255fd0; border-color: #255fd0; }
-button.primary:hover { background: #1f52b5; }
+
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.primary:hover {
+    background: #2B2A27;
+    border-color: #2B2A27;
+  }
+}
+
 .workspace {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: 0;
 }
+
 .pane { min-height: 0; overflow: auto; }
-.editor-pane { display: flex; flex-direction: column; border-right: 1px solid #d3d9e2; background: #fff; }
+
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--hairline);
+  background: var(--sheet);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  letter-spacing: 0.02em;
+}
+
+.pane-meta {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Selected by element, not by #editor: resume headings get ids too ("## Editor" -> id="editor"). */
 .editor-pane textarea {
   flex: 1;
   width: 100%;
   border: 0;
   resize: none;
-  padding: 1rem;
-  font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-  color: #1f2933;
+  padding: 16px;
+  background: var(--sheet);
+  font: 14px/1.55 var(--mono);
+  color: var(--ink);
 }
-.hint { margin: 0; padding: 0.4rem 1rem; font-size: 0.8rem; color: #616e7c; border-top: 1px solid #e4e7eb; }
-.preview-pane { padding: 1.5rem; }
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  background: var(--paper);
+  border-top: 1px solid var(--hairline);
+}
+
+.preview-pane {
+  padding: 24px;
+  background: var(--paper);
+}
+
 .preview-pane .resume {
-  background: #fff;
+  background: var(--sheet);
   max-width: 210mm;
   min-height: 297mm;
   margin: 0 auto;
   padding: 18mm 16mm;
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 3px rgba(20, 20, 19, 0.06), 0 10px 26px -14px rgba(20, 20, 19, 0.12);
 }
+
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background: var(--oat);
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.colophon-links a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-strong);
+  text-underline-offset: 3px;
+  border-radius: 3px;
+  transition: text-decoration-color 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .colophon-links a:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+
 @media (max-width: 900px) {
-  .workspace { grid-template-columns: 1fr; }
-  .editor-pane { min-height: 50vh; border-right: 0; border-bottom: 1px solid #d3d9e2; }
+  html, body { height: auto; min-height: 100%; }
+  .workspace { grid-template-columns: 1fr; overflow: visible; }
+  .pane { overflow: visible; }
+  .editor-pane { min-height: 44vh; border-right: 0; border-bottom: 1px solid var(--hairline); }
+  .editor-pane textarea { min-height: 36vh; }
+  .preview-pane { padding: 16px 12px; overflow-x: auto; }
+  .preview-pane .resume { padding: 12mm 10mm; min-height: auto; }
 }
+
+@media (max-width: 560px) {
+  .toolbar { padding: 10px 12px; }
+  .actions { gap: 6px; }
+  button, select { padding: 7px 10px; font-size: 12.5px; }
+  .spec-tag { display: none; }
+  .colophon { padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 @media print {
   @page { size: auto; margin: 14mm; }
   html, body { height: auto; background: #fff; display: block; }
   .no-print { display: none !important; }
   .workspace { display: block; }
   .pane { overflow: visible; }
-  .preview-pane { padding: 0; }
-  .preview-pane .resume { box-shadow: none; padding: 0; max-width: none; min-height: 0; }
+  .preview-pane { padding: 0; background: #fff; }
+  .preview-pane .resume { border: 0; box-shadow: none; padding: 0; max-width: none; min-height: 0; }
 }

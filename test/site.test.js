@@ -35,7 +35,7 @@ test('every element id app.js looks up exists exactly once in index.html', () =>
 test('index.html keeps its CSP, declares an icon and loads only local files', () => {
   assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'self'/);
   assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/);
-  assert.equal(/(?:href|src)="(?:https?:)?\/\//.test(html), false);
+  assert.equal(/<(?:link|script|img|source|iframe|embed|object|audio|video)\b[^>]*\b(?:href|src|data)="(?:https?:)?\/\//i.test(html), false);
   assert.ok(siteFiles.length >= 6);
   for (const file of siteFiles) assert.ok(existsSync(join(root, file)), file);
 });
