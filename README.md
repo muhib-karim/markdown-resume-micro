@@ -22,6 +22,9 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/muhib-karim/markdown-resume-micro"></a>
   <img alt="Top language" src="https://img.shields.io/github/languages/top/muhib-karim/markdown-resume-micro">
   <a href="https://github.com/muhib-karim/markdown-resume-micro/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/muhib-karim/markdown-resume-micro/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/muhib-karim/markdown-resume-micro/stargazers"><img src="https://img.shields.io/github/stars/muhib-karim/markdown-resume-micro?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars"></a>
+  <a href="https://github.com/muhib-karim/markdown-resume-micro/network/members"><img src="https://img.shields.io/github/forks/muhib-karim/markdown-resume-micro?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks"></a>
+  <a href="https://buymeacoffee.com/muhib.karim"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=071222&labelColor=0B192E" alt="Buy Me a Coffee"></a>
 </p>
 
 # markdown-resume-micro
@@ -218,6 +221,17 @@ Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Be
 
 To report a security problem, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
+
+## Support
+
+<p align="center">
+  If <strong>Markdown Resume</strong> saves you time, consider supporting ongoing development:
+</p>
+<p align="center">
+  <a href="https://buymeacoffee.com/muhib.karim" target="_blank" rel="noopener noreferrer">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
+  </a>
+</p>
 ## License
 
 [MIT](LICENSE) © 2026 Muhib Al Karim
